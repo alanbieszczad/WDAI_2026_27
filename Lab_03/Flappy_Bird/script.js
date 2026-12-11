@@ -163,7 +163,7 @@ function update(dt){
     if(frameCounter >= nextPipeInterval){
         spawnPipe();
         frameCounter=0;
-        nextPipeInterval=Math.floor(Math.random() * (150-75+1) + 75);
+        nextPipeInterval=Math.floor(Math.random() * (200-150+1) + 150);
     }
     pipes.forEach(pipe =>{
         let bottomPipeY = pipe.top+pipeG;

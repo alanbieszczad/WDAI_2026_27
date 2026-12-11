@@ -1,0 +1,94 @@
+@usersUrl = http://localhost:3003/api
+@booksUrl = http://localhost:3001/api
+@ordersUrl = http://localhost:3002/api
+
+### 1. Rejestracja użytkownika
+POST {{usersUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "student@agh.edu.pl",
+    "password": "TajneHaslo123!"
+}
+
+### 2. Logowanie użytkownika (pobiera token JWT)
+# @name login
+POST {{usersUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "student@agh.edu.pl",
+    "password": "TajneHaslo123!"
+}
+
+### Zmienna przechwytująca token z odpowiedzi powyżej
+@token = {{login.response.body.token}}
+
+### 3. Dodanie książki (wymaga JWT)
+POST {{booksUrl}}/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "title": "Wiedźmin: Ostatnie życzenie",
+    "author": "Andrzej Sapkowski",
+    "year": 1993
+}
+
+### 4. Próba dodania książki BEZ tokena (test zabezpieczenia -> 401)
+POST {{booksUrl}}/books
+Content-Type: application/json
+
+{
+    "title": "Nieautoryzowana książka",
+    "author": "Anonim",
+    "year": 2026
+}
+
+### 5. Pobranie listy wszystkich książek
+GET {{booksUrl}}/books
+
+### 6. Pobranie konkretnej książki po ID
+GET {{booksUrl}}/books/1
+
+### 7. Dodanie zamówienia dla istniejącej książki (wymaga JWT, pyta Serwis 1)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "bookId": 1,
+    "quantity": 2
+}
+
+### 8. Próba zamówienia nieistniejącej książki (test weryfikacji -> 404)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "bookId": 999,
+    "quantity": 1
+}
+
+### 9. Pobranie zamówień użytkownika o ID = 1
+GET {{ordersUrl}}/orders/1
+
+### 10. Aktualizacja ilości w zamówieniu (PATCH, wymaga JWT)
+PATCH {{ordersUrl}}/orders/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "quantity": 5
+}
+
+### 11. Usunięcie zamówienia (DELETE, wymaga JWT)
+DELETE {{ordersUrl}}/orders/1
+Authorization: Bearer {{token}}
+
+### 12. Usunięcie książki (DELETE, wymaga JWT)
+DELETE {{booksUrl}}/books/1
+Authorization: Bearer {{token}}
